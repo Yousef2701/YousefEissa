@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yousef Eissa | ICT, Network &amp; Low Current Engineer</title>
+<meta name="description" content="Yousef Eissa is an ICT, Network and Low Current Engineer focused on network infrastructure, integrated systems, network design and technical documentation.">
+<meta property="og:title" content="Yousef Eissa | ICT, Network &amp; Low Current Engineer">
+<meta property="og:type" content="profile">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23111C2E'/><text x='16' y='22' font-size='15' text-anchor='middle' fill='%2338BDF8'>YE</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Manrope:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Yousef Eissa","jobTitle":"ICT / Network & Low Current Engineer"}</script>
+<script src="data.js" defer></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="#home">Yousef Eissa</a>
+  <button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#services">Services</a><a href="#contact">Contact</a>
+    <a class="cv" hidden download>Download CV</a>
+  </nav>
+</header>
+<main>
+<section id="home" class="hero">
+  <div>
+    <h1>Yousef Eissa</h1>
+    <p class="role">ICT / Network &amp; Low Current Engineer</p>
+    <p>Building reliable network infrastructure and integrated low current systems for modern facilities.</p>
+    <p class="row"><a class="btn" href="#projects">View my projects</a><a class="btn alt cv" hidden download>Download CV</a><a class="btn alt" href="#contact">Get in touch</a></p>
+  </div>
+  <svg viewBox="0 0 320 220" aria-hidden="true">
+    <path d="M160 30V90M160 90L60 150M160 90V150M160 90L260 150M60 150V195M260 150V195"/>
+    <g><rect x="130" y="12" width="60" height="28" rx="4"/><rect x="115" y="78" width="90" height="24" rx="4"/><circle cx="60" cy="150" r="13"/><circle cx="160" cy="150" r="13"/><circle cx="260" cy="150" r="13"/><circle cx="60" cy="196" r="8"/><circle cx="260" cy="196" r="8"/></g>
+    <path class="flow" d="M160 40V90L60 150V188M160 90V137M160 90L260 150V188"/>
+  </svg>
+</section>
+<section id="about">
+  <h2>Engineering knowledge. Practical execution.</h2>
+  <p>My professional background combines IT systems, network infrastructure, and hands-on low current engineering. My work focuses on organizing, implementing, and documenting technical systems in a clear and practical way.</p>
+  <p>I am particularly interested in reliable network design, structured documentation, and practical engineering solutions.</p>
+</section>
+<section id="skills"><h2>Technical skills</h2><div class="grid" id="skillList"></div></section>
+<section id="experience">
+  <h2>Career path</h2>
+  <p class="note">Draft stages. Company names, dates and duties still need to be added.</p>
+  <div class="career"><ol id="timeline"></ol>
+    <div id="panel"><div id="detail" aria-live="polite"></div><p class="row"><button class="btn alt" id="prev">Previous</button><button class="btn alt" id="next">Next</button></p></div>
+  </div>
+</section>
+<section id="projects"><h2>Selected projects</h2><div class="row" id="filters" role="group" aria-label="Filter projects"></div><div class="grid" id="projectList"></div></section>
+<section id="services"><h2>Engineering services</h2><p>Practical network design and documentation for businesses that need clear technical deliverables.</p><div class="grid" id="serviceList"></div></section>
+<section id="certifications"><h2>Certifications and qualifications</h2><p id="certList">Verified qualifications will be listed here.</p></section>
+<section id="contact">
+  <h2>Let’s build reliable infrastructure together.</h2>
+  <p id="links"></p>
+  <form id="form" novalidate>
+    <label>Full name<input name="name" autocomplete="name" required></label>
+    <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+    <label>Subject<input name="subject" required></label>
+    <label>Service (optional)<select name="service"><option value="">None</option></select></label>
+    <label>Message<textarea name="message" rows="5" required></textarea></label>
+    <button class="btn">Send message</button>
+    <p id="status" role="status"></p>
+  </form>
+</section>
+<noscript><p class="note">Turn on JavaScript to see skills, experience, projects and services.</p></noscript>
+</main>
+<footer><p>Yousef Eissa. Network infrastructure, low current systems and engineering documentation.</p><p>© <span id="year"></span> <a href="#home">Back to top</a></p></footer>
+<dialog id="dialog" aria-labelledby="dTitle"><h3 id="dTitle"></h3><div id="dBody"></div><form method="dialog"><button class="btn alt">Close</button></form></dialog>
+</body>
+</html>
