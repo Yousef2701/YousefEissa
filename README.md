@@ -8,7 +8,7 @@
 - CV: add the PDF (e.g. `cv.pdf`) and set `cvUrl: "./cv.pdf"`.
 - Form: set `formEndpoint` (e.g. Formspree).
 
-The About text and certifications line are in `index.html`. Images are not supported yet.
+The About text and certifications line are in `index.html`. Project photos: put a licensed image beside `index.html` and add `image: "name.jpg"` to the project in `data.js`. It is labelled "Representative image", so remove that label in `main.js` for your own site photos.
 
 **Deploy:** push these files to a GitHub repository, then Settings → Pages → Deploy from a branch → `main`, root.
 

@@ -16,12 +16,16 @@ const DATA = {
     role, company: "Company name (to add)", dates: "Dates to add", summary: "Summary to add.", duties: [], tech: []
   })),
 
+  // Optional photo per project: image: "hotel.jpg" (licensed, representative).
   // "scope" is the areas to confirm, not a claim of sole ownership.
   projects: [
-    { title: "Hotel Plaza", category: "Network infrastructure and low current systems", filters: ["Networking", "Low current", "Smart home", "CCTV"], featured: true,
+    { title: "Hotel Plaza", description: "Network infrastructure and integrated low current systems for a hotel.",
+      image: "https://images.pexels.com/photos/2425567/pexels-photo-2425567.jpeg?auto=compress&cs=tinysrgb&w=1200", imageAlt: "Network cables plugged into a patch panel", category: "Network infrastructure and low current systems", filters: ["Networking", "Low current", "Smart home", "CCTV"], featured: true,
       scope: ["Network setup and cable pulling", "Rack organization and labeling", "VLANs and IP addressing", "CCTV, sound, IPTV and IP telephony", "Wireless access points", "Smart home and guest room access", "Technical coordination"] },
-    { title: "Villa 04", category: "Smart home and access control", filters: ["Low current", "Smart home", "CCTV"], scope: ["Smart home systems", "Villa access systems", "CCTV assistance"] },
-    { title: "Jarat El-Wadi Compound", category: "CCTV infrastructure", filters: ["Low current", "CCTV"], scope: ["CCTV setup", "Camera infrastructure"] }
+    { title: "Villa 04", description: "Smart home and villa access systems, with CCTV assistance.",
+      image: "https://images.pexels.com/photos/16423103/pexels-photo-16423103.jpeg?auto=compress&cs=tinysrgb&w=1200", imageAlt: "A hand using a tablet to control a smart home system", category: "Smart home and access control", filters: ["Low current", "Smart home", "CCTV"], scope: ["Smart home systems", "Villa access systems", "CCTV assistance"] },
+    { title: "Jarat El-Wadi Compound", description: "CCTV setup and camera infrastructure for a compound.",
+      image: "https://images.pexels.com/photos/430208/pexels-photo-430208.jpeg?auto=compress&cs=tinysrgb&w=1200", imageAlt: "Two surveillance cameras on a concrete wall", category: "CCTV infrastructure", filters: ["Low current", "CCTV"], scope: ["CCTV setup", "Camera infrastructure"] }
   ],
 
   services: [

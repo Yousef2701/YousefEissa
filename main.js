@@ -72,10 +72,13 @@ function openProject(p) {
 }
 function showProjects(filter) {
   $("#projectList").replaceChildren(...DATA.projects.filter(p => filter === "All" || p.filters.includes(filter)).map(p =>
-    el("article", { className: p.featured ? "card featured" : "card" },
-      el("div", { className: "art a" + DATA.projects.indexOf(p), ariaHidden: "true" }),
-      el("h3", { textContent: p.title }), el("p", { textContent: p.category }), list(p.scope.slice(0, p.featured ? 7 : 3), "tags"),
-      el("button", { className: "btn alt", textContent: "View project details", onclick: () => openProject(p) }))));
+    el("article", { className: p.featured ? "card project featured" : "card project" },
+      ...(p.image ? [el("figure", {},
+        el("img", { src: p.image, alt: p.imageAlt, loading: "lazy", width: 1200, height: 750, onerror() { this.parentNode.remove(); } }),
+        el("figcaption", { textContent: "Stock photo from Pexels, not from this project" }))] : []),
+      el("div", { className: "body" },
+      el("h3", { textContent: p.title }), el("p", { className: "cat", textContent: p.category }), el("p", { textContent: p.description }), list(p.filters, "tags"),
+      el("button", { className: "btn alt", textContent: "View project details", onclick: () => openProject(p) })))));
   $$("#filters button").forEach(b => b.setAttribute("aria-pressed", b.textContent === filter));
 }
 ["All", "Networking", "Low current", "Smart home", "CCTV"].forEach(f =>
@@ -126,8 +129,7 @@ $("#year").textContent = new Date().getFullYear();
 
 // Scroll reveal. Timeline items keep their own classes, so only their contents are revealed.
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const reveal = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
-    e.target.style.setProperty("--d", i * 0.08 + "s");
+  const reveal = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach(e => {
     e.target.classList.add("in");
     reveal.unobserve(e.target);
   }));
