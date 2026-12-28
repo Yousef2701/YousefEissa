@@ -25,17 +25,23 @@
 </header>
 <main>
 <section id="home" class="hero">
-  <div>
-    <h1>Yousef Eissa</h1>
+  <svg class="net top" viewBox="0 0 400 260" aria-hidden="true"><path d="M20 70L90 15M20 70L150 95M90 15L150 95M90 15L230 30M150 95L230 30M150 95L300 120M230 30L300 120M230 30L385 60M300 120L385 60M300 120L350 210M385 60L350 210"/><circle cx="20" cy="70" r="3"/><circle cx="90" cy="15" r="3"/><circle cx="150" cy="95" r="3"/><circle cx="230" cy="30" r="3"/><circle cx="300" cy="120" r="3"/><circle cx="385" cy="60" r="3"/><circle cx="350" cy="210" r="3"/></svg><svg class="net low" viewBox="0 0 400 260" aria-hidden="true"><path d="M10 200L70 120M10 200L40 40M70 120L40 40M70 120L130 170M40 40L130 170M40 40L190 240M130 170L190 240"/><circle cx="10" cy="200" r="3"/><circle cx="70" cy="120" r="3"/><circle cx="40" cy="40" r="3"/><circle cx="130" cy="170" r="3"/><circle cx="190" cy="240" r="3"/></svg>
+  <svg class="sky" viewBox="0 0 394 122" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><path d="M0 120L0 90L22 90L22 120L26 120L26 68L42 68L42 120L46 120L46 96L72 96L72 120L76 120L76 50L90 50L90 120L94 120L94 80L118 80L118 120L122 120L122 120L126 30L131 4Q137 44 143 4L148 30L152 120L156 120L156 62L174 62L174 120L178 120L178 84L198 84L198 120L202 120L202 58L228 58L228 120L232 120L232 92L248 92L248 120L252 120L252 72L274 72L274 120L278 120L278 98L306 98L306 120L310 120L310 54L328 54L328 120L332 120L332 86L356 86L356 120L360 120L360 102L390 102L390 120L394 120"/></svg>
+  <div class="intro">
+    <p class="eyebrow">ICT Professional</p>
+    <h1>Yousef <span>Eissa</span></h1>
     <p class="role">ICT / Network &amp; Low Current Engineer</p>
     <p>Building reliable network infrastructure and integrated low current systems for modern facilities.</p>
-    <p class="row"><a class="btn" href="#projects">View my projects</a><a class="btn alt cv" hidden download>Download CV</a><a class="btn alt" href="#contact">Get in touch</a></p>
+    <p class="row"><a class="btn" href="#projects"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>View my projects<span aria-hidden="true">›</span></a><a class="btn alt cv" hidden download>Download CV</a><a class="btn alt" href="#contact"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 100 8 4 4 0 000-8zM5 21c0-4 3-6 7-6s7 2 7 6"/></svg>Get in touch<span aria-hidden="true">›</span></a></p>
   </div>
-  <svg viewBox="0 0 320 220" aria-hidden="true">
-    <path d="M160 30V90M160 90L60 150M160 90V150M160 90L260 150M60 150V195M260 150V195"/>
-    <g><rect x="130" y="12" width="60" height="28" rx="4"/><rect x="115" y="78" width="90" height="24" rx="4"/><circle cx="60" cy="150" r="13"/><circle cx="160" cy="150" r="13"/><circle cx="260" cy="150" r="13"/><circle cx="60" cy="196" r="8"/><circle cx="260" cy="196" r="8"/></g>
-    <path class="flow" d="M160 40V90L60 150V188M160 90V137M160 90L260 150V188"/>
-  </svg>
+  <figure class="portrait">
+    <svg class="frame" viewBox="0 0 400 500" role="img" aria-label="Portrait of Yousef Eissa">
+      <clipPath id="clip"><path d="M10 50Q11 33 30 31L368 3Q392 1 391 25L383 438Q383 449 375 457L342 490Q334 498 320 498L30 499Q9 499 9 478Z"/></clipPath>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#031530" stop-opacity="0"/><stop offset="1" stop-color="#031530" stop-opacity=".75"/></linearGradient>
+      <g clip-path="url(#clip)"><image href="portrait.webp" width="400" height="500" preserveAspectRatio="xMidYMin slice"/><rect width="400" height="500" fill="url(#fade)"/><path class="feather" d="M10 50Q11 33 30 31L368 3Q392 1 391 25L383 438Q383 449 375 457L342 490Q334 498 320 498L30 499Q9 499 9 478Z"/></g>
+      <path class="edge" d="M10 50Q11 33 30 31L368 3Q392 1 391 25L383 438Q383 449 375 457L342 490Q334 498 320 498L30 499Q9 499 9 478Z"/>
+    </svg>
+  </figure>
 </section>
 <section id="about">
   <h2>Engineering knowledge. Practical execution.</h2>
@@ -45,26 +51,16 @@
 <section id="skills"><h2>Technical skills</h2><div class="grid" id="skillList"></div></section>
 <section id="experience">
   <h2>Career path</h2>
-  <p class="note">Draft stages. Company names, dates and duties still need to be added.</p>
   <div class="career"><ol id="timeline"></ol>
     <div id="panel"><div id="detail" aria-live="polite"></div><p class="row"><button class="btn alt" id="prev">Previous</button><button class="btn alt" id="next">Next</button></p></div>
   </div>
 </section>
-<section id="projects"><h2>Selected projects</h2><div class="row" id="filters" role="group" aria-label="Filter projects"></div><div class="grid" id="projectList"></div></section>
+<section id="projects"><h2>Projects</h2><div class="row" id="filters" role="group" aria-label="Filter projects"></div><div class="grid" id="projectList"></div></section>
 <section id="services"><h2>Engineering services</h2><p>Practical network design and documentation for businesses that need clear technical deliverables.</p><div class="grid" id="serviceList"></div></section>
-<section id="certifications"><h2>Certifications and qualifications</h2><p id="certList">Verified qualifications will be listed here.</p></section>
 <section id="contact">
   <h2>Let’s build reliable infrastructure together.</h2>
-  <p id="links"></p>
-  <form id="form" novalidate>
-    <label>Full name<input name="name" autocomplete="name" required></label>
-    <label>Email address<input name="email" type="email" autocomplete="email" required></label>
-    <label>Subject<input name="subject" required></label>
-    <label>Service (optional)<select name="service"><option value="">None</option></select></label>
-    <label>Message<textarea name="message" rows="5" required></textarea></label>
-    <button class="btn">Send message</button>
-    <p id="status" role="status"></p>
-  </form>
+  <p>Open to professional opportunities, technical discussions, and network engineering projects.</p>
+  <ul id="contacts"></ul>
 </section>
 <noscript><p class="note">Turn on JavaScript to see skills, experience, projects and services.</p></noscript>
 </main>
