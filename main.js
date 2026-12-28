@@ -23,16 +23,39 @@ $$("section").forEach(s => spy.observe(s));
 if (profile.cvUrl) $$(".cv").forEach(a => { a.href = profile.cvUrl; a.hidden = false; });
 
 // Skills
-DATA.skills.forEach(([title, text, tags]) => $("#skillList").append(
-  el("article", { className: "card" }, el("h3", { textContent: title }), el("p", { textContent: text }), list(tags.split(","), "tags"))));
+// Single-open accordion
+DATA.skills.forEach(([title, text, tags], i) => {
+  const content = Array.isArray(tags)
+    ? tags.flatMap(([name, items]) => [el("h4", { textContent: name }), list(items, "tags")])
+    : [list(tags.split(","), "tags")];
+  const button = el("button", { type: "button", id: "skill" + i },
+    el("span", {}, el("strong", { textContent: title }), el("small", { textContent: text })));
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", "skills" + i);
+  const region = el("div", { className: "acc-panel", id: "skills" + i }, el("div", {}, el("div", { className: "acc-body" }, ...content)));
+  region.setAttribute("role", "region");
+  region.setAttribute("aria-labelledby", "skill" + i);
+  button.onclick = () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    $$("#skillList button").forEach(b => b.setAttribute("aria-expanded", open && b === button));
+    // Closing a card above can push this one off screen.
+    setTimeout(() => { if (open && button.getBoundingClientRect().top < 80) button.scrollIntoView({ block: "start" }); }, 350);
+  };
+  $("#skillList").append(el("article", { className: "card acc" }, el("h3", {}, button), region));
+});
 
 // Timeline
 const jobs = DATA.experience;
+const body = j => [
+  el("p", { textContent: j.summary }),
+  ...(j.projects || []).map(p => el("div", { className: p.main ? "job main" : "job" },
+    el("h4", { textContent: p.main ? p.name + " (main project)" : p.name }), list(p.duties))),
+  ...(j.duties ? [el("h4", { textContent: "Upcoming responsibilities" }), list(j.duties)] : [])
+];
 const details = j => [
   el("h3", { textContent: j.role }),
   el("p", { className: "note", textContent: `${j.company}, ${j.dates}` }),
-  el("p", { textContent: j.summary }),
-  list(j.duties), list(j.tech, "tags")
+  ...body(j)
 ];
 let active = 0, lockedAt = null;
 function select(i) {
@@ -50,8 +73,10 @@ const pick = i => { lockedAt = scrollY; select(i); };
 jobs.forEach((j, i) => {
   const button = el("button", { type: "button", onclick: () => pick(i) },
     el("strong", { textContent: j.role }), el("small", { textContent: `${j.company}, ${j.dates}` }));
-  const inline = el("div", { className: "inline" }, el("p", { textContent: j.summary }), list(j.duties), list(j.tech, "tags"));
-  $("#timeline").append(el("li", {}, button, inline));
+  const inline = el("div", { className: "inline" }, ...body(j));
+  const item = el("li", {}, button, inline);
+  if (j.upcoming) item.dataset.upcoming = "";
+  $("#timeline").append(item);
 });
 $("#prev").onclick = () => pick(active - 1);
 $("#next").onclick = () => pick(active + 1);
@@ -67,15 +92,22 @@ $$("#timeline > li").forEach(li => stages.observe(li));
 // Projects
 function openProject(p) {
   $("#dTitle").textContent = p.title;
-  $("#dBody").replaceChildren(el("p", { textContent: p.category }), el("p", { className: "note", textContent: "Project scope areas. Personal role and responsibilities to be confirmed." }), list(p.scope));
+  $("#dBody").replaceChildren(el("p", { textContent: p.category }), el("p", { textContent: p.description }), list(p.scope));
   $("#dialog").showModal();
 }
+const placeholder = () => el("div", { className: "ph", textContent: "Project photo coming soon" });
+const photo = p => el("figure", {}, p.image
+  ? el("img", { src: p.image, alt: p.title + " project photo", loading: "lazy", width: 1200, height: 750, onerror() { this.replaceWith(placeholder()); } })
+  : placeholder());
 function showProjects(filter) {
   $("#projectList").replaceChildren(...DATA.projects.filter(p => filter === "All" || p.filters.includes(filter)).map(p =>
-    el("article", { className: p.featured ? "card featured" : "card" },
-      el("div", { className: "art a" + DATA.projects.indexOf(p), ariaHidden: "true" }),
-      el("h3", { textContent: p.title }), el("p", { textContent: p.category }), list(p.scope.slice(0, p.featured ? 7 : 3), "tags"),
-      el("button", { className: "btn alt", textContent: "View project details", onclick: () => openProject(p) }))));
+    el("article", { className: p.featured ? "card project featured" : "card project" },
+      photo(p),
+      el("div", { className: "body" },
+      el("h3", { textContent: p.featured ? p.title + " (main project)" : p.title }), el("p", { className: "cat", textContent: p.category }), el("p", { textContent: p.description }),
+      ...(p.importance ? [el("p", { className: "note", textContent: p.importance })] : []),
+      el("h4", { textContent: "Key responsibilities and systems" }), list(p.scope, "duties"),
+      el("button", { className: "btn alt", textContent: "View project details", onclick: () => openProject(p) })))));
   $$("#filters button").forEach(b => b.setAttribute("aria-pressed", b.textContent === filter));
 }
 ["All", "Networking", "Low current", "Smart home", "CCTV"].forEach(f =>
@@ -126,8 +158,7 @@ $("#year").textContent = new Date().getFullYear();
 
 // Scroll reveal. Timeline items keep their own classes, so only their contents are revealed.
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const reveal = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
-    e.target.style.setProperty("--d", i * 0.08 + "s");
+  const reveal = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach(e => {
     e.target.classList.add("in");
     reveal.unobserve(e.target);
   }));
