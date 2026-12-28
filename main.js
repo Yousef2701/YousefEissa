@@ -23,16 +23,45 @@ $$("section").forEach(s => spy.observe(s));
 if (profile.cvUrl) $$(".cv").forEach(a => { a.href = profile.cvUrl; a.hidden = false; });
 
 // Skills
-DATA.skills.forEach(([title, text, tags]) => $("#skillList").append(
-  el("article", { className: "card" }, el("h3", { textContent: title }), el("p", { textContent: text }), list(tags.split(","), "tags"))));
+// Single-open accordion
+DATA.skills.forEach(([title, text, tags], i) => {
+  const content = Array.isArray(tags)
+    ? tags.flatMap(([name, items]) => [el("h4", { textContent: name }), list(items, "tags")])
+    : [list(tags.split(","), "tags")];
+  const button = el("button", { type: "button", id: "skill" + i },
+    el("span", { className: "ic" }), el("span", {}, el("em", { textContent: `0${i + 1} / ${Array.isArray(tags) ? tags.reduce((n, g) => n + g[1].length, 0) : tags.split(",").length} skills` }), el("strong", { textContent: title }), el("small", { textContent: text })));
+  button.firstChild.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${[
+    "M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM5 16v-4h14v4M12 12V8",
+    "M3 9l13-6 3 6-13 6zM8 14v5H3M16 9l5 1",
+    "M4 2h16v8H4zM4 14h16v8H4zM7 6h.01M7 18h.01",
+    "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+    "M8 6l-6 6 6 6M16 6l6 6-6 6"][i]}"/></svg>`;
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", "skills" + i);
+  const region = el("div", { className: "acc-panel", id: "skills" + i }, el("div", {}, el("div", { className: "acc-body" }, ...content)));
+  region.setAttribute("role", "region");
+  region.setAttribute("aria-labelledby", "skill" + i);
+  button.onclick = () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    $$("#skillList button").forEach(b => b.setAttribute("aria-expanded", open && b === button));
+    // Closing a card above can push this one off screen.
+    setTimeout(() => { if (open && button.getBoundingClientRect().top < 80) button.scrollIntoView({ block: "start" }); }, 350);
+  };
+  $("#skillList").append(el("article", { className: "card acc" }, el("h3", {}, button), region));
+});
 
 // Timeline
 const jobs = DATA.experience;
+const body = j => [
+  el("p", { textContent: j.summary }),
+  ...(j.projects || []).map(p => el("div", { className: p.main ? "job main" : "job" },
+    el("h4", { textContent: p.main ? p.name + " (main project)" : p.name }), list(p.duties))),
+  ...(j.duties ? [el("h4", { textContent: "Upcoming responsibilities" }), list(j.duties)] : [])
+];
 const details = j => [
   el("h3", { textContent: j.role }),
-  el("p", { className: "note", textContent: `${j.company}, ${j.dates}` }),
-  el("p", { textContent: j.summary }),
-  list(j.duties), list(j.tech, "tags")
+  el("p", { className: "co", textContent: j.company }), el("p", { className: "date", textContent: j.dates }),
+  ...body(j)
 ];
 let active = 0, lockedAt = null;
 function select(i) {
@@ -49,9 +78,11 @@ function select(i) {
 const pick = i => { lockedAt = scrollY; select(i); };
 jobs.forEach((j, i) => {
   const button = el("button", { type: "button", onclick: () => pick(i) },
-    el("strong", { textContent: j.role }), el("small", { textContent: `${j.company}, ${j.dates}` }));
-  const inline = el("div", { className: "inline" }, el("p", { textContent: j.summary }), list(j.duties), list(j.tech, "tags"));
-  $("#timeline").append(el("li", {}, button, inline));
+    el("em", { textContent: "Stage 0" + (i + 1) }), el("strong", { textContent: j.role }), el("small", { className: "co", textContent: j.company }), el("small", { className: "date", textContent: j.dates }));
+  const inline = el("div", { className: "inline" }, ...body(j));
+  const item = el("li", {}, button, inline);
+  if (j.upcoming) item.dataset.upcoming = "";
+  $("#timeline").append(item);
 });
 $("#prev").onclick = () => pick(active - 1);
 $("#next").onclick = () => pick(active + 1);
@@ -67,15 +98,22 @@ $$("#timeline > li").forEach(li => stages.observe(li));
 // Projects
 function openProject(p) {
   $("#dTitle").textContent = p.title;
-  $("#dBody").replaceChildren(el("p", { textContent: p.category }), el("p", { className: "note", textContent: "Project scope areas. Personal role and responsibilities to be confirmed." }), list(p.scope));
+  $("#dBody").replaceChildren(el("p", { textContent: p.category }), el("p", { textContent: p.description }), list(p.scope));
   $("#dialog").showModal();
 }
+const placeholder = () => el("div", { className: "ph", textContent: "Project photo coming soon" });
+const photo = p => el("figure", {}, p.image
+  ? el("img", { src: p.image, alt: p.title + " project photo", loading: "lazy", width: 1200, height: 750, onerror() { this.replaceWith(placeholder()); } })
+  : placeholder());
 function showProjects(filter) {
   $("#projectList").replaceChildren(...DATA.projects.filter(p => filter === "All" || p.filters.includes(filter)).map(p =>
-    el("article", { className: p.featured ? "card featured" : "card" },
-      el("div", { className: "art a" + DATA.projects.indexOf(p), ariaHidden: "true" }),
-      el("h3", { textContent: p.title }), el("p", { textContent: p.category }), list(p.scope.slice(0, p.featured ? 7 : 3), "tags"),
-      el("button", { className: "btn alt", textContent: "View project details", onclick: () => openProject(p) }))));
+    el("article", { className: p.featured ? "card project featured" : "card project" },
+      photo(p),
+      el("div", { className: "body" },
+      el("h3", { textContent: p.featured ? p.title + " (main project)" : p.title }), el("p", { className: "cat", textContent: p.category }), el("p", { textContent: p.description }),
+      ...(p.importance ? [el("p", { className: "note", textContent: p.importance })] : []),
+      el("h4", { textContent: "Key responsibilities and systems" }), list(p.scope, "duties"),
+      el("button", { className: "btn alt", textContent: "View project details", onclick: () => openProject(p) })))));
   $$("#filters button").forEach(b => b.setAttribute("aria-pressed", b.textContent === filter));
 }
 ["All", "Networking", "Low current", "Smart home", "CCTV"].forEach(f =>
@@ -83,53 +121,74 @@ function showProjects(filter) {
 showProjects("All");
 
 // Services
-const form = $("#form"), status = $("#status");
+let subject = "";
 DATA.services.forEach(([title, text, items]) => {
-  form.service.append(el("option", { textContent: title }));
   $("#serviceList").append(el("article", { className: "card" }, el("h3", { textContent: title }), el("p", { textContent: text }), list(items.split(","), "tags"),
     el("button", { className: "btn alt", textContent: "Request this service", onclick: () => {
-      form.service.value = title;
+      subject = title;
+      renderContacts();
       $("#contact").scrollIntoView();
-      form.elements.name.focus({ preventScroll: true });
+      $("#contacts a")?.focus({ preventScroll: true });
     } })));
 });
 
 // Contact
-[["Email", profile.email && "mailto:" + profile.email], ["LinkedIn", profile.linkedin], ["WhatsApp", profile.whatsapp], ["GitHub", profile.github]]
-  .filter(x => x[1]).forEach(([textContent, href]) => $("#links").append(el("a", { textContent, href }), " "));
-if (profile.location) $("#links").append(profile.location);
-const submit = form.querySelector("button");
-if (!DATA.formEndpoint) {
-  submit.disabled = true;
-  status.textContent = "Online sending isn’t set up yet, so this form can’t send messages.";
-}
-form.onsubmit = async e => {
-  e.preventDefault();
-  if (!DATA.formEndpoint) return;
-  const fields = [...form.querySelectorAll("[required]")];
-  fields.forEach(f => f.setAttribute("aria-invalid", !f.value.trim() || !f.validity.valid));
-  const bad = fields.find(f => f.getAttribute("aria-invalid") === "true");
-  if (bad) { status.textContent = bad.type === "email" ? "Enter a valid email address." : `Fill in the ${bad.name} field.`; return bad.focus(); }
-  submit.disabled = true;
-  status.textContent = "Sending…";
-  try {
-    const res = await fetch(DATA.formEndpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error();
-    form.reset();
-    status.textContent = "Message sent.";
-  } catch {
-    status.textContent = "The message wasn’t sent. Check your connection and try again.";
-  }
-  submit.disabled = false;
+const icons = {
+  Email: "M3 6h18v12H3zM3 7l9 7 9-7",
+  Phone: "M6 3h4l2 5-3 2c1 3 3 5 5 5l2-3 5 2v4c0 1-1 2-2 2C10 20 4 13 4 5c0-1 1-2 2-2z",
+  WhatsApp: "M4 20l1.5-4A8 8 0 1 1 8 18.500zM9 9c0 3 3 6 6 6",
+  LinkedIn: "M5 10v9M5 5.500v.5M11 19v-9M11 13c2-4 8-4 8 1v5",
+  GitHub: "M8 7l-5 5 5 5M16 7l5 5-5 5"
 };
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", icons[name]);
+  svg.append(path);
+  return svg;
+}
+function renderContacts() {
+  const digits = v => v.replace(/[^\d]/g, "");
+  const about = subject ? encodeURIComponent(subject) : "";
+  const channels = [
+    ["Email", profile.email, v => "mailto:" + v + (about ? "?subject=" + about : "")],
+    ["Phone", profile.phone, v => "tel:+" + digits(v)],
+    ["WhatsApp", profile.whatsapp, v => "https://wa.me/" + digits(v) + (about ? "?text=" + about : "")],
+    ["LinkedIn", profile.linkedin, v => v],
+    ["GitHub", profile.github, v => v]
+  ];
+  $("#contacts").replaceChildren(...channels.filter(([, v]) => v || DATA.showEmptyContacts).map(([name, value, link]) => {
+    const shown = /^http/.test(value) ? value.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : value;
+    const body = [icon(name), el("span", {}, el("small", { textContent: name }), el("strong", { textContent: shown || "Not added yet" }))];
+    if (!value) return el("li", {}, el("div", { className: "contact-card empty" }, ...body));
+    const external = name === "WhatsApp" || name === "LinkedIn" || name === "GitHub";
+    return el("li", {}, el("a", { className: "contact-card", href: link(value), ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}) }, ...body));
+  }));
+}
+renderContacts();
+
+// Hero parallax, desktop pointers only
+const hero = $(".hero");
+if (matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+  hero.addEventListener("pointermove", e => {
+    hero.style.setProperty("--x", (e.clientX / innerWidth - 0.5) * 14 + "px");
+    hero.style.setProperty("--y", (e.clientY / innerHeight - 0.5) * 14 + "px");
+  });
+}
 $("#year").textContent = new Date().getFullYear();
 
 // Scroll reveal. Timeline items keep their own classes, so only their contents are revealed.
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const reveal = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
-    e.target.style.setProperty("--d", i * 0.08 + "s");
+  const reveal = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach(e => {
     e.target.classList.add("in");
     reveal.unobserve(e.target);
   }));
-  $$("section h2, section:not(.hero) > p, .grid > .card, #timeline button, #panel, #form").forEach(n => { n.classList.add("rv"); reveal.observe(n); });
+  $$("section h2, section:not(.hero) > p, .grid > .card, #timeline button, #panel, #contacts li, #about .about-r").forEach(n => { n.classList.add("rv"); reveal.observe(n); });
 }
+
+// Draw the career line when the section comes into view
+new IntersectionObserver((es, o) => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("seen"); o.disconnect(); }
+}), { rootMargin: "0px 0px -20% 0px" }).observe($("#experience"));
